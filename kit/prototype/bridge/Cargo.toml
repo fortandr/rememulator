@@ -1,0 +1,15 @@
+[package]
+name = "prototype-bridge"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+kit-core = { path = "../../core" }
+kit-bridge = { path = "../../bridge" }
+godot = "=0.5.6"
+
+[profile.dev]
+opt-level = 3

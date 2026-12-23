@@ -1,0 +1,15 @@
+config_version=5
+[application]
+config/name="Rememulator"
+config/version="0.1.0"
+run/main_scene="res://nesr_boot.tscn"
+config/icon="res://icon.png"
+config/macos_native_icon="res://Rememulator.icns"
+config/windows_native_icon="res://Rememulator.ico"
+config/features=PackedStringArray("4.8")
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/vsync/vsync_mode=1
+[rendering]
+anti_aliasing/quality/msaa_3d=2

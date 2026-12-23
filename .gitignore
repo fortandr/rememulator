@@ -1,0 +1,10 @@
+/packs/
+/captures/
+rom-path.local
+work-path.local
+*.nes
+*.pack.zip
+target/
+.godot/
+__pycache__/
+.DS_Store

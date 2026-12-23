@@ -1,0 +1,11 @@
+[configuration]
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = 4.2
+reloadable = false
+[libraries]
+macos.debug = "res://bridge/target/debug/libprototype_bridge.dylib"
+macos.release = "res://bridge/target/debug/libprototype_bridge.dylib"
+linux.debug = "res://bridge/target/debug/libprototype_bridge.so"
+linux.release = "res://bridge/target/debug/libprototype_bridge.so"
+windows.debug = "res://bridge/target/debug/prototype_bridge.dll"
+windows.release = "res://bridge/target/debug/prototype_bridge.dll"

@@ -1,0 +1,54 @@
+# Rememulator. Copyright (C) 2026 Andrew Fort. GPL-3.0-or-later, with added terms: see COPYRIGHT.md.
+extends SceneTree
+# godot --headless --path player -s tests/start_test.gd
+# The start screen's checks and what is remembered, without a window. Exits 1 if a check fails.
+var bad = 0
+func check(what: String, ok: bool): print(what, ": ", ok); bad += 0 if ok else 1
+func zip(path: String, files: Dictionary):
+	var z = ZIPPacker.new(); z.open(path)
+	for f in files: z.start_file(f); z.write_file(files[f].to_utf8_buffer()); z.close_file()
+	z.close()
+func rom() -> PackedByteArray: # a small ROM made here: counts at $6001
+	var r = PackedByteArray([0x4E, 0x45, 0x53, 0x1A, 1, 1, 2, 0]); r.resize(16)
+	var prg = PackedByteArray(); prg.resize(0x4000); prg.fill(0xEA); var code = [0xEE, 0x01, 0x60, 0x4C, 0x00, 0xC0]
+	for i in code.size(): prg[i] = code[i]
+	for v in [0x3FFA, 0x3FFC, 0x3FFE]: prg[v] = 0; prg[v + 1] = 0xC0
+	r.append_array(prg); var chr = PackedByteArray(); chr.resize(0x2000); r.append_array(chr); return r
+func _init():
+	create_timer(30.0).timeout.connect(func(): print("did not finish: false"); quit(1)) # a script error must not leave it running
+	run.call_deferred()
+func run():
+	var Start = load("res://nesr_start.gd"); var Played = load("res://kit/played.gd")
+	var d = OS.get_temp_dir().path_join("nesr-start-%d" % OS.get_process_id()); DirAccess.make_dir_recursive_absolute(d); Played.dir = d
+	FileAccess.open(d + "/right.nes", FileAccess.WRITE).store_buffer(rom()); var a = [d + "/right.nes"]
+	var c0 = ClassDB.instantiate("Console"); check("small ROM loads", c0.load_rom_bytes(rom()) == ""); var sha = c0.rom_sha1()
+	var real = JSON.stringify({"name": "Made Up", "rom_sha1": [sha], "player": 1, "facts": "facts.gd"})
+	zip(d + "/good.pack.zip", {"pack.json": real}); zip(d + "/none.zip", {"other.txt": "x"}); zip(d + "/broken.zip", {"pack.json": "{"})
+	zip(d + "/newer.zip", {"pack.json": '{"name": "N", "player": 99}'}); zip(d + "/empty.zip", {"pack.json": '{"player": 1}'})
+	FileAccess.open(d + "/text.zip", FileAccess.WRITE).store_string("not a zip")
+	check("good pack read", Start.read_pack(d + "/good.pack.zip").get("manifest", {}).get("name") == "Made Up")
+	for c in [["missing.zip", "Could not find"], ["text.zip", "not a pack"], ["none.zip", "not a pack"], ["broken.zip", "no readable"], ["newer.zip", "newer player"], ["empty.zip", "needs a name"]]:
+		check(c[0] + " refused", Start.read_pack(d.path_join(c[0])).get("error", "").contains(c[1]))
+	check("nothing mounted by checking", not FileAccess.file_exists("res://pack.json"))
+	FileAccess.open(d + "/junk.nes", FileAccess.WRITE).store_string("junk")
+	check("junk ROM refused", Start.rom_error(d + "/junk.nes", "") != "")
+	check("missing ROM refused", Start.rom_error(d + "/gone.nes", "").contains("Could not find"))
+	check("right ROM accepted", Start.rom_error(a[0], real) == "")
+	check("nothing remembered at first", Played.last().is_empty() and Played.rom_for("") == "")
+	FileAccess.open(d + "/rom_path.txt", FileAccess.WRITE).store_string("/old.nes")
+	check("earlier build's ROM found", Played.rom_for("A") == "/old.nes")
+	Played.remember("/a.zip", "A", "/a.nes"); Played.remember("", "", "/b.nes")
+	check("a ROM for each pack", Played.rom_for("A") == "/a.nes" and Played.rom_for("") == "/b.nes")
+	check("last game", Played.last() == {"pack": "", "name": "", "rom": "/b.nes"})
+	Played.remember("rel.zip", "R", "/r.nes")
+	check("relative pack not offered", Played.last().rom == "/b.nes" and Played.rom_for("R") == "/r.nes")
+	# The screen itself: what each button leads to.
+	Played.remember(d + "/good.pack.zip", "Made Up", d + "/junk.nes")
+	var s = Start.new(); root.add_child(s); var got = []; s.play.connect(func(p, r): got.append([p, r]))
+	check("four buttons, the last game first", s.buttons.size() == 4 and s.buttons[0].text == "Continue: Made Up" and s.buttons[0].has_focus())
+	s.buttons[0].pressed.emit(); check("wrong ROM stays on the screen", got.is_empty() and s.said.text != "")
+	Played.remember(d + "/moved.zip", "Made Up", "/x.nes"); s._continue(Played.last()); check("moved pack says so", got.is_empty() and s.said.text.contains("moved.zip"))
+	Played.remember(d + "/good.pack.zip", "Made Up", a[0]); s._continue(Played.last()); check("continue starts it", got == [[d + "/good.pack.zip", a[0]]])
+	s._pack_chosen(d + "/good.pack.zip"); check("a pack finds its own ROM", got.size() == 2 and got[1][1] == a[0])
+	for f in DirAccess.get_files_at(d): DirAccess.remove_absolute(d.path_join(f))
+	DirAccess.remove_absolute(d); quit(1 if bad else 0)

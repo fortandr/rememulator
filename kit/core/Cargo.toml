@@ -1,0 +1,13 @@
+[package]
+name = "kit-core"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+tetanes-core = { version = "=1.0.0", features = ["unstable"] }
+sha1 = "0.10"
+png = "0.17"
+serde_json = "1"
+
+[profile.dev]
+opt-level = 3

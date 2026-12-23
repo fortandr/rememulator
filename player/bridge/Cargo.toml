@@ -1,0 +1,15 @@
+[package]
+name = "player-bridge"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+kit-core = { path = "../../kit/core" }
+kit-bridge = { path = "../../kit/bridge" }
+godot = "=0.5.6"
+
+[profile.dev]
+opt-level = 3
