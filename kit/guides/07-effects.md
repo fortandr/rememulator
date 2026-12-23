@@ -117,7 +117,7 @@ only what was picked. `10-working-with-the-owner.md` has the full method.
 Godot, each as trap then fix:
 
 - **A GDScript parse error makes a scripted run hang forever.** Run the headless `--quit-after 2` check before
-  every scripted run. macOS has no `timeout` command to rescue you.
+  every scripted run. Nothing will stop it for you.
 - **A `#` comment on a one-line `if cond: a; b` swallows the statements after it.** Put comments on their own
   line, or do not write one-line `if` with several statements.
 - **Top-level effect nodes are culled when the camera looks away from their origin.** Particles you place by

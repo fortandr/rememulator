@@ -9,7 +9,7 @@ in plain words, and in more technical ones if that is how they write to you.
 
 **If a folder under `packs/` already holds an `AGENTS.md`, that pack has been started.** Ask the owner
 whether to go on with that game or begin another; for another, carry on below. To go on, read that file, and come back here only for the steps its "Set-up" list shows as not done. If there is no such folder but the working
-folder (`kit/tools/workdir.sh` prints it) holds `set-up-notes.md`, a session stopped before step 5: read the
+folder (`kit/tools/workdir.py` prints it) holds `set-up-notes.md`, a session stopped before step 5: read the
 notes and go on from the first step they do not cover.
 
 **What the kit does.** The owner's own, unmodified ROM runs in an emulator inside one shared app, the player
@@ -30,41 +30,44 @@ engine folder. The pack you make will be `packs/<name>/`; it is the owner's own 
 engine's repository ignores. In the guides, a path that does not start with `kit/`, `player/` or `packs/` is
 inside the pack folder.
 
-**The machine, and what is not there yet.** Only macOS has been tried. The tools are zsh scripts. The first
+**The machine, and what is not there yet.** macOS and Windows; people have made packs
+on macOS only so far (`kit/README.md`, Limits). **On Windows, read "Set up the computer" in `kit/README.md` first:** commands here
+are written `python3` and `godot`, which there are `python` and `godot_console`. The first
 builds download Rust packages, so they need a network and take several minutes each; tell the owner before
 starting one. You and the owner write no Rust: it is needed only to build the shared tools once. While a pack is
 being made the player runs through the Godot program; for the people it is shared with,
-`kit/tools/package_player.sh` makes a stand-alone app for Mac or Windows. Packs are not sandboxed: a pack's
+`kit/tools/package_player.py` makes a stand-alone app for Mac or Windows. Packs are not sandboxed: a pack's
 scripts can do anything a program can, so only packs from people the owner trusts should be loaded. Two games
 have been through the prototype and one through a pack.
 
 ## 1. Check the machine
 
-1. Run `kit/tools/check_machine.sh`. Tell the owner what is missing and how to install it. Rust, Godot and
-   Python with numpy, `git` and `unzip` are needed now; Blender and ffmpeg only when models, clips or sound
+1. Run `python3 kit/tools/setup.py`. It also makes the links between folders. (No Python at all? Install that first: `kit/README.md`,
+   "Set up the computer".) Tell the owner what is missing and how to install it. Rust, Godot,
+   Python with numpy and `git` are needed now, and on Windows the C++ build tools; Blender and ffmpeg only when models, clips or sound
    samples are made.
-2. Build the ROM tool: `(cd kit/core && cargo build --release --bin rom)`. If `cargo` is not found although the
-   check found Rust, use the folder it is in, usually `~/.cargo/bin`.
+2. Build the ROM tool: `cargo build --release --manifest-path kit/core/Cargo.toml --bin rom`. If `cargo` is not found although the
+   check found Rust, use the folder it is in, usually `~/.cargo/bin`, or open a new terminal.
 3. There is no example pack to run yet: the owner's own game in step 3 is the first thing they will see working.
 
 ## 2. Ask about the ROM
 
 1. Ask where large working files (captures, stills, recordings) should go. If they name a folder, write its
-   full path (from `/`, not `~`), alone on one line, into `work-path.local` in the engine folder. Otherwise it is `captures/` there.
-   `kit/tools/workdir.sh` prints whichever it is. Until the pack exists (step 5), write every answer into
+   full path (from `/`, or `C:\` on Windows; not `~`), alone on one line, into `work-path.local` in the engine folder. Otherwise it is `captures/` there.
+   `kit/tools/workdir.py` prints whichever it is. Until the pack exists (step 5), write every answer into
    `set-up-notes.md` in that folder as you get it, so a later session can resume where this one stops.
 2. Ask which game it is and, if they know, which release (region and revision).
 3. Ask where the file is on their machine. The tools need the `.nes` file itself: if theirs is a `.zip`, ask
    them to unzip it beside the original and give you that path.
 4. Find out the rest yourself:
-   `kit/core/target/release/rom report <rom> --still "$(kit/tools/workdir.sh)/title.png"`.
+   `kit/core/target/release/rom report <rom> --still "$(python3 kit/tools/workdir.py)/title.png"`.
    It prints the SHA-1 without the header, the mapper, whether there is a battery, whether cartridge RAM was
    written, and 60 or 50 Hz, and writes a still. Show the owner the still. If the report fails (not an NES
    file, or a mapper the emulator does not have), say so now, before any work is spent.
 
 ## 3. Show them the prototype
 
-Tell the owner a window will open, then run `kit/tools/prototype.sh <rom>`. **Run it, and every
+Tell the owner a window will open, then run `python3 kit/tools/prototype.py <rom>`. **Run it, and every
 command that opens the game to be played, in the background or with a long time limit:** it ends only when the owner closes the
 window, and the first run builds for some minutes before it opens. They play their game with nothing
 known about it yet, in either of two views worked out from the picture alone:
@@ -72,7 +75,7 @@ known about it yet, in either of two views worked out from the picture alone:
 - **Pixel art** (the view it opens in): the game's own pixel art stood out in 3D, everything by the same amount.
   It does not guess what is level and what is scenery; that is for the pack to say. (F4 switches on an
   experimental guess, which is wrong somewhere in most games.)
-- **Blocks** (F3, or start with `kit/tools/prototype.sh <rom> --blocks`): one plain block for each background tile
+- **Blocks** (F3, or start with `python3 kit/tools/prototype.py <rom> --blocks`): one plain block for each background tile
   and one for each sprite, where the game puts them, moving as they play.
 
 Keys: arrow keys, Z is B, X is A, Enter is START; a connected pad also works. Tab or Shift is
@@ -102,7 +105,7 @@ working folder: it is written as they play.)
 
 ## 5. Make the pack
 
-1. Run `kit/tools/new_pack.sh <rom> <Name>`, where `<Name>` is the game's name as one word with a capital first
+1. Run `python3 kit/tools/new_pack.py <rom> <Name>`, where `<Name>` is the game's name as one word with a capital first
    (`SuperMario` makes `packs/super-mario/`). It builds the shared tools, then makes the pack: a Godot project
    holding `pack.json` (the game's name, the SHA-1 of the ROM it accepts, the player version it needs), `facts.gd`
    (what the game's memory means: nothing yet), `main.gd` (which extends `Prototype`, so the pack starts as the
@@ -122,13 +125,13 @@ working folder: it is written as they play.)
    ignores, unless they know they may share it. Check: `git -C packs/<name> check-ignore -v lookbook/private/x`
    prints a rule.
 5. Make a first guess at the game's memory from the recording of step 3:
-   - `kit/core/target/release/rom capture "$(cat packs/<name>/rom-path.local)" <recording> "$(kit/tools/workdir.sh)/first-capture"`
-   - `python3 kit/tools/discover.py "$(kit/tools/workdir.sh)/first-capture" --out packs/<name>/docs/draft-memory-map.md --marks packs/<name>/docs/marks.json`
+   - `kit/core/target/release/rom capture "$(cat packs/<name>/rom-path.local)" <recording> "$(python3 kit/tools/workdir.py)/first-capture"`
+   - `python3 kit/tools/discover.py "$(python3 kit/tools/workdir.py)/first-capture" --out packs/<name>/docs/draft-memory-map.md --marks packs/<name>/docs/marks.json`
 
    Every line it writes is a candidate, not a fact. Nothing goes into `docs/memory-map.md` until it is
    confirmed.
 6. Show the owner the pack running, with the guesses drawn (a window opens):
-   `godot --path packs/<name> -- --rom "$(cat packs/<name>/rom-path.local)" --work "$(kit/tools/workdir.sh)" --marks "$PWD/packs/<name>/docs/marks.json"`.
+   `godot --path packs/<name> -- --rom "$(cat packs/<name>/rom-path.local)" --work "$(python3 kit/tools/workdir.py)" --marks "$PWD/packs/<name>/docs/marks.json"`.
    A named box is drawn where memory says each thing is. Boxes that follow things are the first visible sign
    that the game's memory can be read. **In a level that scrolls, the hero's box is often missing or wrong at this point,
    and `marks.json` may be just `[]`.** That is no failure: a place in the level cannot be recognized before the scroll is

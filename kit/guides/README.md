@@ -25,5 +25,5 @@ Fill-in files are in `templates/`: the project brief (it becomes `AGENTS.md`), t
 (`docs/memory-map.md`), the hand-off log (`HANDOFF.md`) and the standing rules (`RULES.md`), all in the pack.
 
 These guides are drafts. They were written from one project and have not yet been followed from scratch on a second
-game; one game has been through a pack, and only macOS has been tried; where one is wrong or leaves you stuck, fix
+game; one game has been through a pack, and packs have been made on macOS only; where one is wrong or leaves you stuck, fix
 the guide as part of the work.

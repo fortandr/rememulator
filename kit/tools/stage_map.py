@@ -16,6 +16,7 @@ show up. --lag is how many frames after the scroll value the tile map is read (0
 --png needs the Pillow package.
 """
 import sys, collections, numpy as np
+import machine  # letters of any language can be printed, on Windows too
 import mem
 
 def build(c, lo, hi=None, start=0, end=None, lag=0, ylo=None, yhi=None, screen=240):

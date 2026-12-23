@@ -32,16 +32,20 @@ More about how it works is in [kit/README.md](kit/README.md), and the method is 
 
 ## Run it from source
 
-It has been built and used on macOS. You need Rust, Godot 4.8 or newer, and Python with numpy; `kit/tools/check_machine.sh`
-says what is missing. The first build takes several minutes and downloads Rust packages.
+You need Rust, Godot 4.8 or newer, and Python with numpy, on a Mac or a Windows PC. [kit/README.md](kit/README.md), "Set up the computer",
+has the lines to install them; `python3 kit/tools/setup.py` says what is missing, and on Windows makes the links the project needs.
+It has been used on macOS. On Windows it is tested on GitHub's machines, with no window; nobody has yet tried it on a real PC. The first build takes several minutes and downloads Rust packages.
 
 ```
 git clone https://github.com/fortandr/rememulator.git
 cd rememulator
-(cd player/bridge && cargo build)
+python3 kit/tools/setup.py
+cargo build --manifest-path player/bridge/Cargo.toml
 godot --headless --path player --import
 godot --path player
 ```
+
+On Windows write `python` for `python3`, and `godot_console` for `godot`.
 
 Packs are not sandboxed: a pack is script that runs with your own rights. Load only packs from people you trust.
 

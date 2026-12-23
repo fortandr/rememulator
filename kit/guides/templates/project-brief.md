@@ -1,6 +1,6 @@
 # <Name of the project>
 
-<!-- kit/tools/new_pack.sh puts this in a new pack (packs/<name>/) as AGENTS.md. Fill it in. How to fill and keep it:
+<!-- kit/tools/new_pack.py puts this in a new pack (packs/<name>/) as AGENTS.md. Fill it in. How to fill and keep it:
      kit/guides/01-project-brief.md. Delete these comments as you fill each part. Write "not yet known" where
      that is the truth. Mark anything the agent chose or inferred with [my call]. -->
 
@@ -20,7 +20,7 @@ rules for working with the owner are in `RULES.md`; read them too.
 - [ ] what the owner wants (written below)
 - [ ] first thing to replace: <...>
 - [ ] one agent or two: <...>
-- [ ] pack made (`kit/tools/new_pack.sh`) and made a Git repository; templates copied
+- [ ] pack made (`kit/tools/new_pack.py`) and made a Git repository; templates copied
 - [ ] look book filled in; `lookbook/private/` shown as ignored
 - [ ] first capture, draft memory map and marks: <files>
 
@@ -107,12 +107,12 @@ commands are run from the engine folder.
 | `kit`, `console` | Links to the kit's scripts and the player's console. Never edited here. |
 | | |
 
-Working files (captures, recordings) go in <the folder `kit/tools/workdir.sh` prints>.
+Working files (captures, recordings) go in <the folder `kit/tools/workdir.py` prints>.
 
 ## Build, run, check
 
 ```
-godot --path packs/<name> -- --rom "$(cat packs/<name>/rom-path.local)" --work "$(kit/tools/workdir.sh)"
+godot --path packs/<name> -- --rom "$(cat packs/<name>/rom-path.local)" --work "$(python3 kit/tools/workdir.py)"
                            # play; keys: Esc menu, F1 switch views, F2 overlay
 godot --headless --path packs/<name> --import    # after adding or changing a model, sound or texture
 <test command>

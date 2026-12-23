@@ -16,6 +16,7 @@
       addresses that only ever go that way, at least four times
 """
 import sys, numpy as np
+import machine  # letters of any language can be printed, on Windows too
 import mem
 
 def follows_sprite(c, palette, start=0, end=None, share=0.6, scroll=None):

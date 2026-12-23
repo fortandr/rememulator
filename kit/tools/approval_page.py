@@ -7,6 +7,7 @@
 The files are put inside the page, so it can be moved or sent as it is.
 """
 import sys, base64, html, os
+import machine  # letters of any language can be printed, on Windows too
 KINDS = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg'}
 
 def page(kind, items, title='Pick one'):
@@ -23,7 +24,7 @@ def page(kind, items, title='Pick one'):
 
 def main(a):
     if len(a) < 3 or a[0] not in ('stills', 'audio'): print(__doc__); return 1
-    open(a[1], 'w').write(page(a[0], [tuple(x.split('=', 1)) for x in a[2:]]))
+    open(a[1], 'w', encoding='utf-8').write(page(a[0], [tuple(x.split('=', 1)) for x in a[2:]]))
     print('wrote', a[1]); return 0
 
 if __name__ == '__main__': sys.exit(main(sys.argv[1:]))

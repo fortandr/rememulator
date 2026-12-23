@@ -110,7 +110,7 @@ func go():
 	print("facts agree: ", ok); quit(0 if ok else 1)
 ```
 
-`python3 kit/tools/test_tools.py` and `(cd kit/core && cargo test --release)` check the kit itself; run them after
+`python3 kit/tools/test_tools.py` and `cargo test --release --manifest-path kit/core/Cargo.toml` check the kit itself; run them after
 a new version of the kit, not after work on the pack.
 
 ## 6. Bugs found by playing become scripts
@@ -123,23 +123,29 @@ fix. Ask the owner to say roughly when it happened; do not ask them to reproduce
 ## 7. The game's own check script
 
 The kit has no single check command; each pack has one script that runs everything and is run before every
-commit. Adapt this skeleton, kept as `tools/check_all.sh` in the pack (`tools/` is left out of the shared file; see
+commit. Adapt this skeleton, kept as `tools/check_all.py` in the pack (`tools/` is left out of the shared file; see
 `13-sharing-a-pack.md`):
 
-```
-#!/bin/sh
-# check_all.sh: any line saying DIFFERENT, FAILED, ERROR or ending in false is a failure.
-cd "$(dirname "$0")/.." || exit 1    # the pack folder; the engine folder is ../..
-ROM="$(cat rom-path.local)"          # the owner's ROM stays outside the pack; this file is not committed
-godot --headless --path . --quit-after 2 2>&1 | grep ERROR       # a script error would hang every run below
-echo "== replays";  tools/check_replays.sh || echo FAILED
-echo "== facts";    godot --headless --path . -s tests/facts_test.gd -- "$ROM" "$PWD/scripts/walk.txt" 2>&1 \
-  | grep -E "ERROR|: (true|false)$"
-echo "== realtime"; godot --path . -- --rom "$ROM" --script "$PWD/scripts/walk.txt" --realtime 2>&1 \
-  | grep -E "ERROR|^seconds|^frames|sound gap"
+```python
+"""check_all.py: any line saying DIFFERENT, FAILED or ERROR, or ending in false, is a failure."""
+import re, subprocess, sys
+from pathlib import Path
+pack = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(pack.parent.parent / 'kit/tools'))
+import machine
+rom = machine.read_path(pack / 'rom-path.local')  # the owner's ROM stays outside the pack; this file is not committed
+walk = str(pack / 'scripts/walk.txt')
+def show(title, wanted, *args, limit=300):
+    print('==', title, flush=True)
+    try: out = subprocess.run([machine.need('godot'), *args], cwd=pack, timeout=limit, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace').stdout
+    except subprocess.TimeoutExpired: print('FAILED: stopped after', limit, 's'); return
+    print('\n'.join(l for l in out.splitlines() if re.search(wanted, l)))
+show('loads', 'ERROR', '--headless', '--path', '.', '--quit-after', '2')  # a script error would hang every run below
+print('== replays', flush=True); subprocess.run([sys.executable, str(pack / 'tools/check_replays.py')])
+show('facts', 'ERROR|: (true|false)$', '--headless', '--path', '.', '-s', 'tests/facts_test.gd', '--', rom, walk)
+show('realtime', 'ERROR|^seconds|^frames|sound gap', '--path', '.', '--', '--rom', rom, '--script', walk, '--realtime')
 ```
 
-`tools/check_replays.sh` is put in a new pack by `new_pack.sh` (from `kit/guides/templates/check_replays.sh`);
+`tools/check_replays.py` is put in a new pack by `new_pack.py` (from `kit/guides/templates/check_replays.py`);
 change it as the game needs. For each line of the expected file, it runs the script with no
 window and its extra options (split on spaces, so none may hold a space), under a time limit, take the last `frames … hash … changed tiles …` line, and
 prints `ok` or `DIFFERENT` with what was found and expected. A run with any `ERROR` line, `effects in step false`
@@ -162,7 +168,7 @@ that deletes anything must refuse to run without its argument.
   earlier notes only because the two lists were kept apart. Typical not-checked items: live play, a real
   controller, sound by ear, a section no script reaches.
 - **A script error hangs a scripted run forever.** Run the project for two frames first, and put a time limit
-  on every run in the check; macOS has no `timeout` command, so do it in the script.
+  on every run in the check; do it in the script, as `check_replays.py` does.
 - **No window means no shaders.** A shader error shows only in a windowed run. After touching a shader, take
   windowed stills.
 - **Stale import.** After adding or changing a model, sound or texture, let Godot import

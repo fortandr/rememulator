@@ -1,0 +1,83 @@
+# The kit on a real Windows: set-up as a newcomer does it, then a ROM made there taken all the way to a shared pack.
+# Nothing here sees a graphics card, sound or a controller.
+name: Kit on Windows
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+defaults: { run: { shell: powershell } }  # the one that comes with Windows
+jobs:
+  whole-way:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - name: Links off, as on an ordinary PC (these machines have them on)
+        run: git config --global core.symlinks false
+      - uses: actions/checkout@v5
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            kit/core/target
+            player/bridge/target
+            kit/prototype/bridge/target
+          key: whole-way-${{ hashFiles('**/Cargo.lock') }}-${{ github.run_id }}
+          restore-keys: whole-way-${{ hashFiles('**/Cargo.lock') }}-
+      - name: Links arrive as text files
+        run: Get-Content player/kit; if (Test-Path player/kit -PathType Container) { exit 1 }
+      - name: Install as the readme says
+        run: |
+          winget install GodotEngine.GodotEngine --accept-source-agreements --accept-package-agreements --disable-interactivity
+          python -m pip install --quiet numpy
+      - name: Set up
+        run: |
+          python kit/tools/setup.py; if ($LASTEXITCODE) { exit 1 }
+          python kit/tools/setup.py
+          $s = git status --porcelain; if ($s) { $s; exit 1 }
+      - run: python kit/tools/test_kit.py
+      - name: The commands as the guides write them
+        run: |
+          $env:PATH += ";$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+          $rom = "$PWD\tiny game.nes"; python -c "import sys; sys.path.insert(0, 'kit/tools'); import test_kit; open(sys.argv[1], 'wb').write(test_kit.tiny_rom())" $rom
+          kit/core/target/release/rom report $rom --still "$(python kit/tools/workdir.py)/title.png"; if ($LASTEXITCODE) { exit 1 }
+          python kit/tools/new_pack.py $rom TryIt; if ($LASTEXITCODE) { exit 1 }
+          "30 -`n20 RIGHT+A" | Out-File -Encoding ascii walk.txt
+          $out = godot_console --headless --path packs/try-it -- --rom "$(cat packs/try-it/rom-path.local)" --work "$(python kit/tools/workdir.py)" --script "$PWD/walk.txt" | Out-String
+          $out; if ($out -notmatch 'frames 50 hash') { exit 1 }
+      - if: always()  # so that a run after a failure is quick
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            kit/core/target
+            player/bridge/target
+            kit/prototype/bridge/target
+          key: whole-way-${{ hashFiles('**/Cargo.lock') }}-${{ github.run_id }}
+  parts:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: python -m pip install --quiet numpy
+      - run: python kit/tools/test_tools.py
+      - run: cargo test --release --manifest-path kit/core/Cargo.toml
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - run: winget install GodotEngine.GodotEngine --accept-source-agreements --accept-package-agreements --disable-interactivity
+      - name: Export templates
+        run: |
+          mkdir captures/godot-templates | Out-Null
+          curl.exe -sSL -o captures/godot-templates/templates.tpz https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+      - run: python kit/tools/package_player.py windows
+      - name: The app plays a ROM
+        run: |
+          python -c "import sys; sys.path.insert(0, 'kit/tools'); import test_kit; open('tiny.nes', 'wb').write(test_kit.tiny_rom())"
+          "30 -`n20 RIGHT+A" | Out-File -Encoding ascii walk.txt
+          $app = "captures/player-windows/Rememulator.exe"
+          $p = Start-Process $app -ArgumentList '--headless','--','--rom',"$PWD\tiny.nes",'--script',"$PWD\walk.txt" -RedirectStandardOutput out.txt -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); 'did not end' }
+          Get-Content out.txt; if (-not (Select-String 'frames 50 hash' out.txt)) { exit 1 }

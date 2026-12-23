@@ -8,11 +8,12 @@ It looks for three kinds of thing, and every line it writes is a candidate to be
   - memory that changes on the frame after a button goes down, and seldom otherwise (an action, a shot, a jump);
   - memory that counts steadily up or down (a timer).
 --marks writes the best position found for each sprite palette as a file the prototype draws boxes from
-(`prototype.sh <rom> --marks marks.json`), so a guess can be watched against the game.
+(`prototype.py <rom> --marks marks.json`), so a guess can be watched against the game.
 The capture should be a minute or so of play in which things move in both directions and each button is pressed
 several times with gaps between. It cannot find what the play did not exercise.
 """
 import sys, numpy as np, mem, find_address
+import machine  # letters of any language can be printed, on Windows too
 BUTTONS = {'A': 1, 'B': 2, 'SELECT': 4, 'START': 8, 'UP': 16, 'DOWN': 32, 'LEFT': 64, 'RIGHT': 128}
 
 def after_presses(c, bit, least=3):
@@ -98,8 +99,8 @@ def main(a):
     if not a or a[0].startswith('-'): print(__doc__); return 1
     c = mem.load(a[0]); found = find(c); text = draft(found, len(c['ram']))
     if '--marks' in a:
-        import json; json.dump(marks(found), open(a[a.index('--marks') + 1], 'w'), indent=1)
-    if '--out' in a: open(a[a.index('--out') + 1], 'w').write(text)
+        import json; json.dump(marks(found), open(a[a.index('--marks') + 1], 'w', encoding='utf-8'), indent=1)
+    if '--out' in a: open(a[a.index('--out') + 1], 'w', encoding='utf-8').write(text)
     else: print(text)
     return 0
 

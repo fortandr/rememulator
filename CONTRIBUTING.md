@@ -19,9 +19,10 @@ and read it before you send it.
 **Before sending**
 
 ```
-(cd kit/core && cargo test --release)
+cargo test --release --manifest-path kit/core/Cargo.toml
 python3 kit/tools/test_tools.py
-(cd player/bridge && cargo build)
+cargo build --manifest-path player/bridge/Cargo.toml
+python3 kit/tools/test_kit.py
 godot --headless --path player --import
 for t in start menu play; do godot --headless --path player -s tests/${t}_test.gd; done
 ```

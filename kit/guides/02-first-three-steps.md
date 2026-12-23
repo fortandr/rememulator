@@ -17,7 +17,7 @@ you, on every frame, what is on screen?
 
 1. **Choose a section** with the owner: the start of the first stage, three or four screens of play, with the
    player, one common enemy, and one of whatever makes the game distinctive (a transformation, a special move).
-2. **Start from the pack.** `kit/tools/new_pack.sh` made `pack.json`, with the game's name and the accepted
+2. **Start from the pack.** `kit/tools/new_pack.py` made `pack.json`, with the game's name and the accepted
    ROM's SHA-1, and `facts.gd`, whose `snapshot` says nothing yet. Captures come from the shared tool,
    `kit/core/target/release/rom capture <rom> <script> <out-dir>`. First test: the pack refuses a ROM that is
    not the one it was made for (try another game's ROM if the owner has one; never make a changed copy of this
@@ -60,12 +60,12 @@ Plain shapes that move exactly in step with the original, in a window the owner 
 1. **The app already exists.** The pack folder is a Godot project whose main script (`main.gd`) extends
    `Prototype` (`kit/godot/prototype.gd`), which extends `Runner`; the game itself comes from the player, so
    nothing is built. Run it with
-   `godot --path packs/<name> -- --rom "$(cat packs/<name>/rom-path.local)" --work "$(kit/tools/workdir.sh)"`; add
+   `godot --path packs/<name> -- --rom "$(cat packs/<name>/rom-path.local)" --work "$(python3 kit/tools/workdir.py)"`; add
    `--headless` before `--path` for no window. First test: a scripted run (`--script <full path>`) ends on the
    same hash twice, and on the hash `rom capture` prints for the same script if `pack.json` says
    `"uses_cart_ram": true` (that tool always counts cartridge RAM). Paths given to the app must be full paths.
    Then record what each script ends on, for every later check to be held to:
-   `packs/<name>/tools/check_replays.sh --record walk run-a run-b` (names in `scripts/`, without `.txt`). A script that needs
+   `python3 packs/<name>/tools/check_replays.py --record walk run-a run-b` (names in `scripts/`, without `.txt`). A script that needs
    options must first have a line in `scripts/expected.txt`: `boss | --set 2e=03@400 | | |`.
 2. **Draw boxes from the snapshot, over the blocks.** The prototype's blocks come from the picture, so they
    prove nothing about your data. Override `_draw(state, steps)`, call `super._draw(state, steps)`, then place
@@ -181,9 +181,9 @@ by the same loop: read, make, compare, approve, put in, prove nothing changed
 - **Reporting the lag check as done when only frames were counted.** Say "counted in memory; button-to-screen
   delay not measured" unless it was.
 - **A scripted run that never ends.** A parse error in a script can make the engine sit forever. Before
-  any scripted run, `godot --headless --path packs/<name> --quit-after 2 2>&1 | grep ERROR` must print nothing (the run itself
+  any scripted run, `godot --headless --path packs/<name> --quit-after 2` must print no line with ERROR (the run itself
   prints only that it wants a ROM); and
   never start a run without a way to stop it.
 - **A capture script that clears its output folder.** In the project this kit came from, one wiped every
   capture; it now refuses to run without a name. Write to a named sub-folder of the working folder
-  (`kit/tools/workdir.sh` prints it).
+  (`kit/tools/workdir.py` prints it).

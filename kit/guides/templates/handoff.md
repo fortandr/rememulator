@@ -1,6 +1,6 @@
 # Hand-off log
 
-<!-- kit/tools/new_pack.sh puts this in a new pack as HANDOFF.md. How to use it: kit/guides/11-hand-offs.md.
+<!-- kit/tools/new_pack.py puts this in a new pack as HANDOFF.md. How to use it: kit/guides/11-hand-offs.md.
      Replace <A> and <B> with the agents' names. With one agent, keep one notes section and one table row. -->
 
 **New here? Read `AGENTS.md` first.** It says what is being built, how it works, the rules and the commands.

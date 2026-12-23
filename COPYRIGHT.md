@@ -20,7 +20,7 @@ As an exception to the license, also given under its section 7:
 
 - A pack made for Rememulator may be shared under any terms its maker chooses, although it extends the kit's scripts and
   runs inside the player. This covers the pack's own files, not changes to the kit or the player.
-- What `kit/tools/new_pack.sh` puts in a new pack, and everything in `kit/guides/templates/` and `kit/lookbook-template/`,
+- What `kit/tools/new_pack.py` puts in a new pack, and everything in `kit/guides/templates/` and `kit/lookbook-template/`,
   may be used, changed and shared in a pack without conditions.
 
 You may leave this exception out of your own modified version.

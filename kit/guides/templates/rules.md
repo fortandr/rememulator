@@ -1,6 +1,6 @@
 # Standing rules
 
-<!-- kit/tools/new_pack.sh puts this in a new pack as RULES.md. How to use it:
+<!-- kit/tools/new_pack.py puts this in a new pack as RULES.md. How to use it:
      kit/guides/10-working-with-the-owner.md. -->
 
 Rules for working with the owner on this project. Every agent reads this file at the start of every session and

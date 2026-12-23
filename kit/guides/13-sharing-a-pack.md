@@ -13,9 +13,9 @@ says go, after they have seen what the file holds (`10-working-with-the-owner.md
   can: read files, use the network. The player mounts a pack beneath its own files, so a pack cannot replace
   the player's code, but nothing stops what the pack's own scripts do. Tell everyone the file goes to: load only
   packs from people you trust. Say the same to the owner about packs they are sent.
-- `kit/tools/package_player.sh <mac|windows>` makes the player as a stand-alone app. Whoever plays the pack opens it,
+- `python3 kit/tools/package_player.py <mac|windows>` makes the player as a stand-alone app. Whoever plays the pack opens it,
   chooses "Play with a pack", and needs only the pack file and their own ROM. Say which systems it has really been
-  run on: a build that was only made is not a build that works.
+  run on: a build that was only made is not a build that works. The Mac app can only be made on a Mac; the Windows one on either.
 - One game has been through a pack so far. Treat a first shared file as a trial and say so.
 
 ## What goes in, and what never does
@@ -41,13 +41,13 @@ Everything else goes in, whatever it is. So:
   at the top or in folders of other names.
 - **Keep everything else out of the pack folder.** Source recordings, Blender files, notes and tools you wrote
   are all taken unless they are in a left-out folder. Keep working files in the working folder
-  (`kit/tools/workdir.sh`).
+  (`kit/tools/workdir.py`).
 - **A file derived from the ROM** (a stage map the scenery is built from) is game data. Whether it may be in the
   file is the owner's decision, made with `12-rights.md` in hand, before the pack is built to need it.
 
 ## The player version
 
-`pack.json` holds `"player": N`, the version of the player the pack was made for; `new_pack.sh` writes the
+`pack.json` holds `"player": N`, the version of the player the pack was made for; `new_pack.py` writes the
 current one. A player refuses a pack whose number is higher than its own, with a message saying so. There is no
 rule yet for a pack made for an older player: it is loaded and may not work. Write the engine folder's commit
 in the brief's "Stack" table, and tell whoever gets the file which version it was made with.
@@ -62,14 +62,14 @@ the file; never say where to get one.
    `12-rights.md`, "Before anything is shared", are made for the files that will be in the pack.
 2. **Make the imported copies fresh,** so nothing deleted or private lingers in them. Tell the owner first: this
    removes Godot's cache for the pack, which is rebuilt in a minute or two.
-   `rm -r packs/<name>/.godot && godot --headless --path packs/<name> --import`
-3. **Build the file:** `python3 kit/tools/make_pack.py packs/<name> "$(kit/tools/workdir.sh)/<name>.pack.zip"`.
+   Delete the folder `packs/<name>/.godot`, then run `godot --headless --path packs/<name> --import`.
+3. **Build the file:** `python3 kit/tools/make_pack.py packs/<name> "$(python3 kit/tools/workdir.py)/<name>.pack.zip"`.
    It prints the number of files and the size. (Inside the pack folder, `*.pack.zip` is ignored by Git.)
-4. **Read what is in it:** `unzip -l "$(kit/tools/workdir.sh)/<name>.pack.zip"`. Read the whole list. Look for
+4. **Read what is in it:** `python3 -m zipfile -l "$(python3 kit/tools/workdir.py)/<name>.pack.zip"`. Read the whole list. Look for
    any `.nes` file, anything from the look book, captures, stills of the original, source files, and anything
    you cannot account for. `make_pack.py` refuses a ROM, a saved game or a `.local` file wherever it is, but nothing else.
 5. **Test the file in the player,** not the pack folder, with no window first:
-   `godot --headless --path player -- --pack "$(kit/tools/workdir.sh)/<name>.pack.zip" --rom "$(cat packs/<name>/rom-path.local)" --script "$PWD/packs/<name>/scripts/walk.txt"`
+   `godot --headless --path player -- --pack "$(python3 kit/tools/workdir.py)/<name>.pack.zip" --rom "$(cat packs/<name>/rom-path.local)" --script "$PWD/packs/<name>/scripts/walk.txt"`
    It must print `pack <name> loaded from <file>` and end on the hash recorded for that script in
    `scripts/expected.txt`. The hash covers the game, not the view: it is the same with any pack or none, so the
    first line is what shows your pack was the one running. A script that needs a named
@@ -78,7 +78,7 @@ the file; never say where to get one.
 6. **Try the menu over it** (Esc): Low graphics must still look right, and Restart must come back to the title with the
    pack's view working.
 7. **Have the owner play the file** in the player (tell them a window will open):
-   `godot --path player -- --pack "$(kit/tools/workdir.sh)/<name>.pack.zip" --rom "$(cat packs/<name>/rom-path.local)"`
+   `godot --path player -- --pack "$(python3 kit/tools/workdir.py)/<name>.pack.zip" --rom "$(cat packs/<name>/rom-path.local)"`
 8. **Give the owner the list from step 4 and the rights lists,** say what was and was not checked, and wait for
    their go. They send the file; you do not, unless they ask you to and say where.
 

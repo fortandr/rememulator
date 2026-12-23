@@ -70,7 +70,7 @@ assert html.count('<audio') == 3 and 'Laser C' in html and 'data:audio/wav;base6
 out = subprocess.run([sys.executable, f'{here}/find_address.py', 'changes-at', d, '10', '20'], capture_output=True, text=True).stdout
 assert '0x0320' in out, out
 subprocess.run([sys.executable, f'{here}/approval_page.py', 'stills', f'{d}/page.html', f'One={p}'], check=True)
-assert '<img' in open(f'{d}/page.html').read()
+assert '<img' in open(f'{d}/page.html', encoding='utf-8').read()
 import discover
 found = discover.find(c)
 assert found['sprite_table'] == 0x700, found['sprite_table']
@@ -82,7 +82,7 @@ assert found['buttons']['A'][0][0] == 0x350, found['buttons']
 text = discover.draft(found, frames=N)
 assert '| `$0700`-`$07FF` |' in text and '| `$0310` |' in text and 'candidate' in text and 'Not yet known' in text and '`$0350`' in text, text
 out = subprocess.run([sys.executable, f'{here}/discover.py', d, '--out', f'{d}/draft.md'], capture_output=True, text=True)
-assert out.returncode == 0 and '$0310' in open(f'{d}/draft.md').read(), out.stderr
+assert out.returncode == 0 and '$0310' in open(f'{d}/draft.md', encoding='utf-8').read(), out.stderr
 import json
 marks = discover.marks(found)
 two = [m for m in marks if m['name'] == 'sprite palette 2'][0]
@@ -96,7 +96,7 @@ pk = tempfile.mkdtemp(); mk = lambda name, text='x': (os.makedirs(os.path.dirnam
 mk('pack.json', '{}'); mk('facts.gd'); mk('.godot/global_script_class_cache.cfg', 'list=[]'); mk('rom-path.local'); mk('AGENTS.md'); mk('docs/memory-map.md')
 mk('models/a.png'); mk('models/a.png.import', '[remap]\npath="res://.godot/imported/a.png-11.ctex"\n[deps]\ndest_files=["res://.godot/imported/a.png-11.ctex", "res://.godot/imported/a.png-11.md5"]\n')
 mk('.godot/imported/a.png-11.ctex'); mk('.godot/imported/a.png-11.md5'); mk('.godot/imported/gone.png-22.ctex')
-mk('tools/check_replays.sh')  # the maker's own checker is not part of the pack
+mk('tools/check_replays.py')  # the maker's own checker is not part of the pack
 mk('lookbook/private/scan.png'); mk('lookbook/private/scan.png.import', 'path="res://.godot/imported/scan.png-33.ctex"'); mk('.godot/imported/scan.png-33.ctex')
 out = subprocess.run([sys.executable, f'{here}/make_pack.py', pk, f'{pk}/out.pack.zip'], capture_output=True, text=True)
 assert out.returncode == 0, out.stderr

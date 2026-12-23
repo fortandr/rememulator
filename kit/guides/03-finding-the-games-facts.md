@@ -23,7 +23,7 @@ use it: capture recordings that began without any.
 RAM, cartridge RAM, the sprite table, the tile maps and the inputs for every frame; `kit/tools/mem.py` loads them
 (`sys.path.insert(0, 'kit/tools'); import mem; c = mem.load(dir)`; the top of `mem.py` says what `c` holds).
 A capture takes a few seconds for a minute of play; one that takes minutes is being slowed by something else. Put captures in the working folder
-(`kit/tools/workdir.sh` prints it), not the pack. The tool is the same for every game and knows nothing of the
+(`kit/tools/workdir.py` prints it), not the pack. The tool is the same for every game and knows nothing of the
 pack: it takes `--set` but no named cheats, and the hash it prints always counts cartridge RAM, so it equals the
 pack's only if `pack.json` says `"uses_cart_ram": true`. Record expected hashes from scripted runs of the pack.
 

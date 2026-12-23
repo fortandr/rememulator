@@ -6,7 +6,7 @@ emulator, reads what the game is doing from its memory, and lets a pack replace 
 ## If you are a person, start here
 
 You make the choices and judge the result; an AI coding agent (Claude Code, Codex or another that can run commands
-on your computer) does the technical work, with as much of your own hand in it as you like. You need a Mac, your own ROM file of the game, and that agent.
+on your computer) does the technical work, with as much of your own hand in it as you like. You need a Mac or a Windows PC, your own ROM file of the game, and that agent.
 
 1. Open the agent in the engine folder, the one that holds `kit/`, `player/` and `packs/`.
 2. Say: **"Read kit/START-HERE.md and help me remaster my game."**
@@ -36,6 +36,29 @@ the one that holds `kit/`, `player/` and `packs/`. Frame numbers: `rom stills`, 
 names and the `@FRAME` of `--set` count from 1 (frame N is the state after N frames); rows of a capture, and
 frame numbers given to `find_address.py` and `stage_map.py`, count from 0.
 
+## Set up the computer
+
+| | Mac | Windows 10 or 11 (64-bit) |
+|---|---|---|
+| Python 3 | `brew install python`, or python.org | `winget install Python.Python.3.14` |
+| git | `xcode-select --install` | `winget install Git.Git` |
+| Rust | <https://rustup.rs>, then `rustup default stable` | `winget install Rustlang.Rustup` |
+| C++ build tools | come with the line for git | `winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"` (several GB; asks for administrator rights) |
+| Godot 4.8 or newer | `brew install godot` | `winget install GodotEngine.GodotEngine`, in a terminal opened with "Run as administrator" (without that it gets no short name to type) |
+| numpy | `python3 -m pip install numpy`, or `brew install numpy` | `python -m pip install numpy` |
+| Later: Blender, ffmpeg | blender.org; `brew install ffmpeg` | `winget install BlenderFoundation.Blender`; `winget install Gyan.FFmpeg` |
+
+Put Python in first, open a new terminal, and in the engine folder run `python3 kit/tools/setup.py` (Windows: `python kit/tools/setup.py`).
+It says what is still missing, and makes the links between folders. Run it again after moving the engine folder, and after
+putting a pack from somewhere else in `packs/`.
+
+**On Windows, three things differ in every command in these documents:**
+
+- Write `python` where they say `python3`.
+- Write `godot_console` where they say `godot`. Both are installed; `godot` prints nothing to the terminal and does not wait.
+- Use PowerShell or Git Bash, not the old Command Prompt: `"$(cat file)"` works in the first two only. If the path of your
+  ROM or folders holds letters outside English, use Git Bash or PowerShell 7; the PowerShell that comes with Windows misreads them.
+
 ## The pieces
 
 | Piece | What it is |
@@ -47,7 +70,7 @@ frame numbers given to `find_address.py` and `stage_map.py`, count from 0.
 
 ## The prototype
 
-`tools/prototype.sh <rom>` plays any NES ROM with nothing known about it, in real time, in two views worked out
+`tools/prototype.py <rom>` plays any NES ROM with nothing known about it, in real time, in two views worked out
 from the picture alone (`core/src/shapes.rs`):
 
 - **Pixel art** (the view it opens in): the game's own pixel art stood out in 3D, everything by the same amount,
@@ -59,15 +82,15 @@ from the picture alone (`core/src/shapes.rs`):
 
 F1 switches between the new view and the original picture; F2 lays the original over the new view.
 Tab or Shift is SELECT, and Esc opens the menu. The player shows the same thing for a ROM
-that has no pack: `godot --path player -- --rom <rom>` (once `tools/new_pack.sh` has been run, which gets the player ready).
+that has no pack: `godot --path player -- --rom <rom>` (once `tools/new_pack.py` has been run, which gets the player ready).
 
-`prototype.sh <rom> --marks <full path>/marks.json` also draws a named box wherever memory says a thing is, from
+`prototype.py <rom> --marks <full path>/marks.json` also draws a named box wherever memory says a thing is, from
 a file written by `tools/discover.py --marks` or by hand (the format is at `mark_rect` in `godot/prototype.gd`).
 The ROM may be a `.zip` here; the other tools need the `.nes` file.
 
 ## A pack
 
-`tools/new_pack.sh <rom> <Name>` builds the shared tools and makes `packs/<name>/`, a Godot project:
+`tools/new_pack.py <rom> <Name>` builds the shared tools and makes `packs/<name>/`, a Godot project:
 
 - `pack.json`: `name`; `rom_sha1`, a list of the SHA-1 (without header) of each ROM accepted; `uses_cart_ram`;
   `player`, the player version the pack needs; `facts`, the facts script. Optional: `sound` (where a song is
@@ -83,18 +106,18 @@ The ROM may be a `.zip` here; the other tools need the `.nes` file.
 - The pack's own scripts, models, shaders, sound and `assets.json`, and the maker's documents.
 
 Run it while making it: `godot --path packs/<name> -- --rom "$(cat packs/<name>/rom-path.local)" --work
-"$(kit/tools/workdir.sh)"`, with the options below. Share it: `python3 kit/tools/make_pack.py packs/<name> <out>.pack.zip` builds one file, played with
+"$(python3 kit/tools/workdir.py)"`, with the options below. Share it: `python3 kit/tools/make_pack.py packs/<name> <out>.pack.zip` builds one file, played with
 `godot --path player -- --pack <file> --rom <rom>` (`guides/13-sharing-a-pack.md`).
 
 ## Before a pack exists
 
-- `tools/check_machine.sh`: which of Rust, Godot, Python with numpy, Blender and ffmpeg are present.
-- `core/target/release/rom` (build with `(cd kit/core && cargo build --release --bin rom)`):
+- `tools/setup.py`: which of the programs above are present, how to install the rest, and the links between folders.
+- `core/target/release/rom` (build with `cargo build --release --manifest-path kit/core/Cargo.toml --bin rom`):
   `rom report <rom> [--still out.png] [--frames N]`, `rom stills <rom> <script> <out-dir> <frame>...`,
   `rom palette <rom> <script> <frame> [--png out.png]`, `rom capture <rom> <script> <out-dir>`. See
   `core/src/rom.rs`.
 - `lookbook-template/`: the look book, a folder of reference material for a game's look and sound, which
-  `new_pack.sh` copies to `packs/<name>/lookbook/`.
+  `new_pack.py` copies to `packs/<name>/lookbook/`.
 
 ## Input scripts
 
@@ -136,9 +159,9 @@ nothing for this, and must keep out of its way: do not use Esc, F1 to F4, F9, F1
 ## The working folder
 
 Captures, recordings and other working files go in the folder named in `work-path.local` in the engine folder
-(one line, a path; not committed), or `captures/` there without that file. `tools/workdir.sh` prints it, and
-`prototype.sh` records there. A pack run from its own folder finds `work-path.local`,
-but without that file its recordings go to Godot's own folder for the app: give it `--work "$(kit/tools/workdir.sh)"` always.
+(one line, a path; not committed), or `captures/` there without that file. `tools/workdir.py` prints it, and
+`prototype.py` records there. A pack run from its own folder finds `work-path.local`,
+but without that file its recordings go to Godot's own folder for the app: give it `--work "$(python3 kit/tools/workdir.py)"` always.
 
 ## Test writes
 
@@ -177,6 +200,9 @@ as it stands at the end of the frame.
 - `tools/mem.py`: loads a capture into arrays, for a script of your own.
 - `tools/make_pack.py`: builds the one file a pack is shared as.
 - `tools/test_tools.py`: checks the capture tools on made-up captures.
+- `tools/test_kit.py`: goes from a ROM to a shared pack, with no window, on a ROM made there and then. Run it after changing
+  the kit, on each system you have.
+- `tools/machine.py`: what the tools share: folders, finding programs, links.
 - `tools/notices.py`: writes `THIRD-PARTY-NOTICES.txt` again. Run it when the Rust packages or the Godot version change.
 
 ## Runner options
@@ -195,13 +221,15 @@ the prototype shows them, but nothing has been tried on one.
 
 ## Limits
 
-- Packs have been made on macOS only. The tools are zsh scripts.
-- `tools/package_player.sh <mac|windows>` makes the player as a stand-alone app. The Windows one has been run under Wine
-  only, not on a real Windows PC.
+- Packs have been made on macOS only. On Windows, GitHub's test machines go the whole way with a tiny made-up ROM and no
+  window: set-up, a new pack, replays, the shared file, the player. Nobody has yet made a pack, or seen the picture, heard the sound or
+  used a controller, on a real Windows PC.
+- `tools/package_player.py <mac|windows>` makes the player as a stand-alone app. The Windows one has been run under Wine
+  and, with no window, on GitHub's Windows machines; not yet on a real Windows PC.
 - Packs are not sandboxed. A pack carries script, which can read files and use the network; load only packs
   from people you trust.
 - Two games have been through the prototype, and one through a pack.
-- Creators write no Rust, but Rust is needed once to build the shared tools, which `new_pack.sh` does.
+- Creators write no Rust, but Rust is needed once to build the shared tools, which `new_pack.py` does.
 - `facts.gd` is given the console's 2 KB of RAM only. Cartridge RAM can be read a byte at a time from the main
   script with `game.peek(address)`.
 - The prototype follows the picture, not the game's objects: a thing drawn with six sprites is six blocks, and

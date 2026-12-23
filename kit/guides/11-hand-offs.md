@@ -2,7 +2,7 @@
 
 How work passes between two agents on the same project, and between one session and the next. Read this when
 the project is set up, at the start of any session, and before you end one. The log is always made, for one
-agent or two: `kit/tools/new_pack.sh` puts an empty one, `HANDOFF.md`, at the top of the
+agent or two: `kit/tools/new_pack.py` puts an empty one, `HANDOFF.md`, at the top of the
 pack folder (`packs/<name>/`). The files below are all in that folder, which is the owner's own Git repository.
 
 ## What survives

@@ -26,7 +26,7 @@ could be published, and you will have nothing to clean up later.
 1. **The owner supplies it.** Ask where the file is. Never search for, download or link to a ROM, and do not
    offer to. If they do not have one, stop there and say the kit needs their own copy.
 2. **Record only its path,** in `rom-path.local` in the pack folder, which is not committed:
-   `kit/tools/new_pack.sh` writes a `.gitignore` that covers it, Godot's `.godot/` and `*.pack.zip`. Before the
+   `kit/tools/new_pack.py` writes a `.gitignore` that covers it, Godot's `.godot/` and `*.pack.zip`. Before the
    first commit, `git -C packs/<name> check-ignore -v rom-path.local` must print a rule.
 3. **Never copy it** into the pack, the working folder, a test fixture, a temporary folder you forget, or a
    build output. Tools read it from where it is.
@@ -43,7 +43,7 @@ its own license.
 Captures, memory dumps, stills of the original picture, sprite layers, palettes read from the game, tile maps
 and stage maps, and recordings of the original sound all come from the ROM.
 
-- Write them to the working folder (`kit/tools/workdir.sh` prints it), which is outside the pack.
+- Write them to the working folder (`kit/tools/workdir.py` prints it), which is outside the pack.
   They are rebuildable from the ROM and a script, so nothing is lost by not committing them.
 - Stills and palettes you add to the look book as reference go in `lookbook/private/` unless the owner has decided
   otherwise.

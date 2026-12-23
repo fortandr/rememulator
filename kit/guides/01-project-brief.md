@@ -18,7 +18,7 @@ It is not a log. What changed last, and who is working on what, belong in the ha
 
 ## Method
 
-1. **Start from `AGENTS.md`** at the top of the pack folder: `kit/tools/new_pack.sh` has put the template there. If an agent's tooling reads a different
+1. **Start from `AGENTS.md`** at the top of the pack folder: `kit/tools/new_pack.py` has put the template there. If an agent's tooling reads a different
    file name first (for example `CLAUDE.md`), make that file two lines that say "read `AGENTS.md`" and "read
    `HANDOFF.md` before anything else". Never keep two copies of the brief.
 2. **Fill each part** as described below, from the owner's answers in `kit/START-HERE.md` and from what you
@@ -55,7 +55,7 @@ the game is the only source of truth; where the memory map is (`docs/memory-map.
 view are mixed; where sound comes from; what the tests rest on (recorded inputs and hashes, see
 `04-proving-nothing-changed.md`).
 
-**Stack.** A table of each tool with its exact version, as reported by `kit/tools/check_machine.sh`, and the
+**Stack.** A table of each tool with its exact version, as reported by `kit/tools/setup.py`, and the
 accepted ROM: release, mapper and sizes as reported by `rom report`. The ROM's SHA-1 belongs in `pack.json`,
 which the player checks it against, and at the top of the memory map; it need not be repeated here.
 
