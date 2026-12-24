@@ -7,7 +7,9 @@ extends Node
 const Start = preload("res://nesr_start.gd")
 const Played = preload("res://kit/played.gd")
 const Settings = preload("res://kit/settings.gd")
+const Cover = preload("res://nesr_cover.gd")
 var screen: Control
+var cover: Control # up while a pack opens
 
 func _ready():
 	preload("res://kit/report.gd").install() # before anything can go wrong, so a report can say what did
@@ -29,12 +31,14 @@ func _show_start(why: String):
 
 ## Starts a game. `rom` is "" when the runner is to find it: from --rom, or the one last used.
 func _play(pack: String, rom: String):
+	if cover != null: return # already starting one
 	Played.next_rom = rom
 	if pack.is_empty():
 		if screen != null: screen.queue_free(); screen = null
 		var n = Node.new(); n.set_script(load("res://nesr_blocks.gd")); add_child(n); return
 	var read = Start.read_pack(pack)
 	if read.has("error"): return _fail(read.error)
+	if not _unattended(): await _put_up_cover(read.manifest.get("name", "the pack"))
 	if not ProjectSettings.load_resource_pack(pack, false): return _fail("Could not open the pack %s" % pack.get_file())
 	_register_classes()
 	PackGame.manifest = read.manifest; PackGame.manifest_text = read.text; PackGame.file = pack
@@ -52,13 +56,22 @@ func _enter(path: String):
 		var why = "%s could not be started: %s. It may be damaged, or made for another version of the player." % [PackGame.manifest.get("name", "The pack"), "its first scene is missing" if scene == null else "its main script does not run"]
 		push_error(why)
 		if _unattended(): print(why); get_tree().quit(1); return
-		_show_start(""); screen.dead_end(why); return
+		_take_cover_down(); _show_start(""); screen.dead_end(why); return
 	get_tree().root.add_child(node); get_tree().current_scene = node; queue_free()
+	if cover != null: cover.opened = true # it takes itself away
 
 func _fail(why: String):
 	push_error(why); print(why)
 	if _unattended(): get_tree().quit(1)
-	else: _show_start(why)
+	else: _take_cover_down(); _show_start(why)
+
+## Up, and drawn: what follows holds the window still. Kept outside this scene, which goes when the game starts.
+func _put_up_cover(pack_name: String):
+	var layer = CanvasLayer.new(); layer.layer = 100
+	cover = Cover.new(pack_name); layer.add_child(cover); get_tree().root.add_child.call_deferred(layer)
+	for i in 3: await get_tree().process_frame
+func _take_cover_down():
+	if cover != null: cover.get_parent().queue_free(); cover = null
 
 ## Godot knows script classes by name only from one list file. The pack brings its own list (pack_classes.cfg);
 ## the two are joined, the player's entries winning, and mounted over the player's.

@@ -59,6 +59,7 @@ def main(args):
     write(pack / 'facts.gd', FACTS); write(pack / 'main.gd', MAIN.replace('NAME', name))
     shutil.copy(KIT / 'prototype/main.tscn', pack / 'main.tscn')
     p = re.sub('(?m)^config/name=.*', f'config/name="{name} pack"', read(player / 'project.godot'))
+    p = re.sub('(?m)^boot_splash/.*\n', '', p)  # the player's own startup picture, which a pack does not have
     write(pack / 'project.godot', re.sub('(?m)^run/main_scene=.*', 'run/main_scene="res://main.tscn"', p))
     write(pack / 'console.gdextension', read(player / 'console.gdextension').replace('res://bridge/target/', 'res://console/'))
     for d in ('docs', 'scripts', 'tools', 'tests', 'models', 'audio', 'art'): (pack / d).mkdir()

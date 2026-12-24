@@ -27,8 +27,8 @@ You may leave this exception out of your own modified version.
 
 ## The name and the logo
 
-"Rememulator", "Lukantan" and the mind's eye logo (`player/logo.png`, `player/icon.png`, `player/Rememulator.icns`,
-`player/Rememulator.ico`) are not under the GPL. All rights in them are reserved.
+"Rememulator", "Lukantan" and the mind's eye logo (`player/logo.png`, `player/splash.png`, `player/icon.png`,
+`player/Rememulator.icns`, `player/Rememulator.ico`) are not under the GPL. All rights in them are reserved.
 
 - You may copy them as they are, as part of an unmodified copy of this project, and use the name to refer to it:
   "a pack for Rememulator", "based on Rememulator".

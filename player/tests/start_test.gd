@@ -50,5 +50,14 @@ func run():
 	Played.remember(d + "/moved.zip", "Made Up", "/x.nes"); s._continue(Played.last()); check("moved pack says so", got.is_empty() and s.said.text.contains("moved.zip"))
 	Played.remember(d + "/good.pack.zip", "Made Up", a[0]); s._continue(Played.last()); check("continue starts it", got == [[d + "/good.pack.zip", a[0]]])
 	s._pack_chosen(d + "/good.pack.zip"); check("a pack finds its own ROM", got.size() == 2 and got[1][1] == a[0])
+	# What is up while a pack opens: it says which, and goes only when the game draws without waiting.
+	var layer = CanvasLayer.new(); var c = load("res://nesr_cover.gd").new("Some Game"); layer.add_child(c); root.add_child(layer)
+	check("cover names the pack", c.find_children("*", "Label", true, false).any(func(l): return l.text == "Preparing Some Game"))
+	for i in 9: await process_frame
+	check("cover stays while the pack opens", c.frames == 0 and not layer.is_queued_for_deletion())
+	for t in [0.01, 0.01, 9.0, 0.01, 0.01]: c.frame_took(t)
+	check("cover stays through a long wait", not layer.is_queued_for_deletion())
+	c.frame_took(0.01); check("cover goes when the game runs", layer.is_queued_for_deletion())
+	var splash = ProjectSettings.get_setting("application/boot_splash/image"); check("starts with its own picture, on the cover's colour", FileAccess.file_exists(splash) and ProjectSettings.get_setting("application/boot_splash/bg_color") == Color(0.05, 0.05, 0.07))
 	for f in DirAccess.get_files_at(d): DirAccess.remove_absolute(d.path_join(f))
 	DirAccess.remove_absolute(d); quit(1 if bad else 0)
