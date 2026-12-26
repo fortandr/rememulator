@@ -9,6 +9,7 @@ const Settings = preload("res://kit/settings.gd")
 const PauseMenu = preload("res://kit/pause_menu.gd")
 var said: Label
 var buttons: Array[Button] = []
+var step: VBoxContainer # up while a pack waits for its ROM, in place of the buttons
 
 ## A pack file's manifest: {text, manifest}, or {error} saying in plain words why it cannot be used.
 static func read_pack(path: String) -> Dictionary:
@@ -56,7 +57,7 @@ func say(text: String): said.text = text
 
 ## A pack was mounted and then would not start. It cannot be taken out again, so nothing else can be played in this run.
 func dead_end(why: String):
-	say(why)
+	_leave_step(); say(why)
 	for b in buttons: b.queue_free()
 	var column = said.get_parent(); buttons = []
 	_button(column, "Start again", func(): Settings.start_again(get_tree()))
@@ -86,11 +87,36 @@ func _pack_chosen(path: String):
 	var known = Played.rom_for(pack.manifest.get("name", ""))
 	if known != "" and rom_error(known, pack.text) == "":
 		play.emit(path, known); return
-	say("Now choose your %s ROM file." % pack.manifest.get("name", ""))
-	_choose_rom.call_deferred(path, pack)
+	_ask_rom(path, pack)
+
+## The pack is chosen and its ROM is not. Said here, with a button of its own: a Mac's file window shows no title, so one
+## that opened by itself after the pack's would not say what it is for.
+func _ask_rom(path: String, pack: Dictionary):
+	_leave_step(); var game = game_name(pack.manifest.get("name", ""))
+	step = VBoxContainer.new(); var column = said.get_parent(); column.add_child(step); column.move_child(step, 1); _grow(step, 0)
+	_line(step, "Pack chosen: " + pack.manifest.get("name", ""), 26)
+	_line(step, "It needs your own %s ROM file: .nes or .zip" % game, 18, 40)
+	var load_rom = _press(step, "Load %s ROM" % game, _choose_rom.bind(path, pack), 24, 56)
+	_press(step, "Back", _step_back, 24, 56)
+	for b in buttons: b.hide()
+	load_rom.grab_focus()
+
+## The game a pack is for: its name without anything in brackets after it, "Some Game (test)".
+static func game_name(pack_name: String) -> String:
+	var game = pack_name.get_slice("(", 0).strip_edges(); return game if game != "" else pack_name
+
+func _leave_step():
+	if step == null: return
+	step.get_parent().remove_child(step); step.queue_free(); step = null
+	for b in buttons: b.show()
+func _step_back():
+	_leave_step(); say("")
+	for b in buttons: if b.text == "Play with a pack": b.grab_focus()
+func _unhandled_input(e):
+	if step != null and e.is_action_pressed("ui_cancel"): get_viewport().set_input_as_handled(); _step_back()
 
 func _choose_rom(pack_path: String, pack: Dictionary):
-	var title = "Choose your %s ROM file" % pack.manifest.get("name", "") if not pack.is_empty() else "Choose your ROM file"
+	var title = "Choose your %s ROM file" % game_name(pack.manifest.get("name", "")) if not pack.is_empty() else "Choose your ROM file"
 	_choose(title, "*.nes,*.zip ; NES ROM or zipped ROM", func(p): _try_rom(pack_path, pack, p))
 
 func _try_rom(pack_path: String, pack: Dictionary, rom: String):

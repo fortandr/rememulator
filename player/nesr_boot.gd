@@ -49,6 +49,7 @@ func _play(pack: String, rom: String):
 ## Starts the pack's scene, if it is one the player can run. Checked here: a script with a mistake in it loads as a
 ## scene with no script, which would leave an empty window and no F9.
 func _enter(path: String):
+	if cover != null and ResourceLoader.exists(path): await _load_behind_cover(path)
 	var scene = load(path) if ResourceLoader.exists(path) else null
 	var node = scene.instantiate() if scene is PackedScene else null
 	if not node is Runner:
@@ -57,6 +58,7 @@ func _enter(path: String):
 		push_error(why)
 		if _unattended(): print(why); get_tree().quit(1); return
 		_take_cover_down(); _show_start(""); screen.dead_end(why); return
+	if cover != null: cover.graphics(); for i in 2: await get_tree().process_frame # drawn before the window stands still
 	get_tree().root.add_child(node); get_tree().current_scene = node; queue_free()
 	if cover != null: cover.opened = true # it takes itself away
 
@@ -64,6 +66,21 @@ func _fail(why: String):
 	push_error(why); print(why)
 	if _unattended(): get_tree().quit(1)
 	else: _take_cover_down(); _show_start(why)
+
+var held: Resource # keeps the scene in memory until it is started
+## Loads the pack's scene, and all it names, on another thread while the bar moves. Godot's own figure for how far it is
+## leaves out what a script names, so the pack's models, pictures and sounds already in memory are counted too.
+func _load_behind_cover(path: String):
+	var zip = ZIPReader.new(); var things = []
+	if zip.open(PackGame.file) == OK:
+		for f in zip.get_files(): if f.ends_with(".import"): things.append("res://" + f.trim_suffix(".import"))
+		zip.close()
+	if ResourceLoader.load_threaded_request(path, "", true) != OK: return
+	var so_far = []
+	while ResourceLoader.load_threaded_get_status(path, so_far) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		var there = things.filter(func(t): return ResourceLoader.has_cached(t)).size()
+		cover.loaded(maxf(so_far[0], float(there) / maxi(things.size(), 1))); await get_tree().process_frame
+	held = ResourceLoader.load_threaded_get(path) # null if it would not load; _enter says so
 
 ## Up, and drawn: what follows holds the window still. Kept outside this scene, which goes when the game starts.
 func _put_up_cover(pack_name: String):

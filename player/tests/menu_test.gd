@@ -74,7 +74,11 @@ func run():
 	bind_at.call("keys", "B"); await pad(JOY_BUTTON_A); await pad(JOY_BUTTON_Y); check("a key is not taken from a pad", m.waiting == ["keys", "B"])
 	await pad(S.MENU_PAD); check("left shoulder leaves it as it was", m.waiting.is_empty() and m.page == "controls" and n.pause_menu == m)
 	S.usual_controls(); await pad(JOY_BUTTON_B); m.show_page(""); await pad(JOY_BUTTON_A); check("A resumes, and the game is not given it", n.pause_menu == null and not paused and n._played() == 0)
-	n._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT); check("leaving the window pauses", n.pause_menu != null)
+	# Sent the way Godot sends it: through every node, which may not be given children meanwhile.
+	root.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT); await wait(0.1)
+	check("leaving the window pauses, with the menu to be seen", paused and n.pause_menu != null and n.pause_menu.is_inside_tree())
+	await key(KEY_ESCAPE); check("and Esc goes back to the game", n.pause_menu == null and not paused)
+	n.open_menu()
 	# Restart
 	m = n.pause_menu; var one = n.recording_path; find(m, "Restart").pressed.emit(); check("asked twice", n.pause_menu != null and m.said.text != "")
 	await still("7-sure"); find(m, "Restart").pressed.emit(); await wait(0.4)

@@ -219,7 +219,8 @@ func _end_recording():
 func _exit_tree(): finish_recording(); saves.write()
 func _notification(what):
 	if what == NOTIFICATION_WM_CLOSE_REQUEST: finish_recording(); saves.write()
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not args.has("no-pause"): open_menu()
+	# Deferred: Godot is still telling every node, and none can be given the menu until it has.
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not args.has("no-pause"): open_menu.call_deferred()
 
 ## The original sound, or only its effects when a replacement song is playing.
 func _mixed_audio() -> PackedVector2Array:
