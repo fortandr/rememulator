@@ -144,7 +144,7 @@ func snapshot(w: PackedByteArray) -> Dictionary:
 	return d
 ```
 
-**`pack.json`** holds `name`, `rom_sha1` (a list; `rom report` prints the value), `uses_cart_ram`, and optionally
+**`pack.json`** holds `name`, `rom_sha1` (a list; `rom report` prints the value), `uses_cart_ram`, and optionally `version` (any words; shown on the Help page and in fault reports),
 `sound` and `cheats` (named test writes for scripted runs: `kit/README.md`, "Test writes", and
 `04-proving-nothing-changed.md`). An address or value is a whole number, or text holding one in hex (`"0x00F0"`).
 The `sound` section (why it is needed: `09-music-and-sound.md`):

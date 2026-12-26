@@ -85,7 +85,7 @@ func _controls():
 		_grow_wide(_line(g, n, 18, 34), "")
 		for kind in ["keys", "pad"]:
 			var b = _press(g, Settings.said(kind, Settings.bound(kind, who)[n]), func(): pass, 17, 34, 250); b.set_meta("bind", [kind, n])
-			b.pressed.connect(func(): waiting = [kind, n]; b.text = "press one..."; said.text = "Press the new %s for %s. Esc leaves it as it was." % ["key" if kind == "keys" else "controller button", n])
+			b.pressed.connect(func(): waiting = [kind, n]; b.text = "press one..."; said.text = "Press the new %s for %s. Esc or left shoulder leaves it as it was." % ["key" if kind == "keys" else "controller button", n])
 	_press(column, "Put back the usual controls", func(): Settings.usual_controls(); show_page("controls"); said.text = "The usual controls are back.", 18, 38)
 func _grow_wide(l: Label, t: String): l.autowrap_mode = TextServer.AUTOWRAP_OFF; _grow(l, 16 if t != "" else 18, 110, 24)
 
@@ -96,7 +96,7 @@ func _help():
 		else: DisplayServer.clipboard_set(Report.text())
 		said.text = "Copied. Paste it into your message.")
 	_press(column, "Open the folder of saves and reports", func(): OS.shell_open(ProjectSettings.globalize_path("user://")))
-	_line(column, Report.label(), 14).modulate = Color(1, 1, 1, 0.6)
+	_line(column, Report.label() + ("\n" + Report.pack_label() if Report.pack_label() != "" else ""), 14).modulate = Color(1, 1, 1, 0.6)
 
 func back():
 	if page == "": close()
@@ -114,7 +114,7 @@ func _input(e):
 
 func _take(e):
 	var kind = waiting[0]; var name = waiting[1]
-	var leave = e is InputEventKey and e.physical_keycode == KEY_ESCAPE
+	var leave = e is InputEventKey and e.physical_keycode == KEY_ESCAPE or e is InputEventJoypadButton and e.button_index == Settings.MENU_PAD
 	if not leave and not (e is InputEventKey if kind == "keys" else e is InputEventJoypadButton): return
 	get_viewport().set_input_as_handled()
 	var done = leave or Settings.bind(kind, who, name, e.physical_keycode if kind == "keys" else e.button_index)

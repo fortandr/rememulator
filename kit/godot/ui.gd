@@ -4,7 +4,13 @@ extends Control
 var sized = [] # [control, font size, least width, least height]
 
 func _ready():
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT); resized.connect(_fit); _fit()
+	pads_choose(); set_anchors_and_offsets_preset(PRESET_FULL_RECT); resized.connect(_fit); _fit()
+
+## Godot's own list of controls lets a controller move between buttons, but not press one or go back.
+static func pads_choose():
+	for one in [["ui_accept", JOY_BUTTON_A], ["ui_accept", JOY_BUTTON_START], ["ui_cancel", JOY_BUTTON_B]]:
+		var e = InputEventJoypadButton.new(); e.button_index = one[1]; e.device = -1 # any controller
+		if not InputMap.action_has_event(one[0], e): InputMap.action_add_event(one[0], e)
 
 func _scale() -> float: return maxf(minf(size.x / 1280.0, size.y / 720.0), 0.35) if size.x > 0 else 1.0
 func _fit():

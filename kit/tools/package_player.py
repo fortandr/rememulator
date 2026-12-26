@@ -28,9 +28,10 @@ F11 is full screen.
 A game that saves on its cartridge keeps its saves in the app's own folder.
 F1, or the right shoulder button, switches between the original picture and the new view. If the new view looks wrong, F1 lets you keep playing.
 F9 copies a fault report (this build, your graphics card and driver, any errors) and saves a picture.
-Paste the report into your message whenever something looks wrong. It does not name you or your files.
+Whenever something looks wrong, post the report on the Rememulator Discord server, in the game's own channel if it has one,
+or in #help. It does not name you or your files.
 The app also keeps a list of the buttons pressed in each session, on your computer only. F9 puts a copy beside the picture:
-send both, and the fault can be played back.
+post both with the report, and the fault can be played back.
 '''
 CREDIT = '''Created by Andrew Fort, Lukantan Games. Free software under the GNU GPL, version 3 or later: see COPYRIGHT.md and LICENSE.
 Source: https://github.com/fortandr/rememulator

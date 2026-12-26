@@ -179,7 +179,7 @@ func _record(held: int):
 		if FileAccess.file_exists(recording_path): recording_path = recording_path.get_basename() + "-again.txt" # restarted within the second
 		recording = FileAccess.open(recording_path, FileAccess.WRITE); recorded_from = frame
 		if recording == null: args["no-record"] = ""; push_warning("could not record this session's inputs in " + d); return
-		recording.store_string("# Recorded from live play. Replay with --script.\n# %s\n# Pack: %s. ROM SHA-1 without its header: %s\n" % [Report.label(), _pack_name() if _pack_name() != "" else "none", game.rom_sha1()]); run_held = held
+		recording.store_string("# Recorded from live play. Replay with --script.\n# %s\n# Pack: %s. ROM SHA-1 without its header: %s\n" % [Report.label(), Report.pack_label() if Report.pack_label() != "" else "none", game.rom_sha1()]); run_held = held
 		# A game with saves plays on from them, so a replay needs the same ones.
 		if not started_from.is_empty():
 			var kept = FileAccess.open(recording_path.get_basename() + ".sav", FileAccess.WRITE)

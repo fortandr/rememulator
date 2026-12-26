@@ -64,6 +64,16 @@ func run():
 	await key(KEY_Q); m.close(); await wait(0.1); check("a button held from the menu is not the game's", not paused and n._played() == 0 and n.held_over == 1)
 	await key(KEY_Q, false); await wait(0.1); await key(KEY_Q); check("pressed again it is", n._played() == 1); await key(KEY_Q, false)
 	await pad(S.MENU_PAD); check("left shoulder opens it", n.pause_menu != null); await pad(S.MENU_PAD); check("and closes it", n.pause_menu == null and not paused)
+	# The whole menu from a controller
+	await pad(S.MENU_PAD); m = n.pause_menu; await pad(JOY_BUTTON_DPAD_DOWN); check("pad moves down the menu", find(m, "Sound").has_focus())
+	await pad(JOY_BUTTON_A); check("A chooses", m.page == "sound"); await pad(JOY_BUTTON_B); check("B goes back", m.page == "" and find(m, "Sound").has_focus())
+	await pad(JOY_BUTTON_START); check("Start chooses too", m.page == "sound"); await pad(JOY_BUTTON_B)
+	m.show_page("controls"); var bind_at = func(kind, name): for c in m._all(m.column): if c.has_meta("bind") and c.get_meta("bind") == [kind, name]: c.grab_focus()
+	bind_at.call("pad", "B"); await pad(JOY_BUTTON_A); check("A asks for a new button", m.waiting == ["pad", "B"])
+	await pad(JOY_BUTTON_Y); check("and the next one is taken", S.bound("pad", 0)["B"] == [JOY_BUTTON_Y] and m.waiting.is_empty() and m.page == "controls")
+	bind_at.call("keys", "B"); await pad(JOY_BUTTON_A); await pad(JOY_BUTTON_Y); check("a key is not taken from a pad", m.waiting == ["keys", "B"])
+	await pad(S.MENU_PAD); check("left shoulder leaves it as it was", m.waiting.is_empty() and m.page == "controls" and n.pause_menu == m)
+	S.usual_controls(); await pad(JOY_BUTTON_B); m.show_page(""); await pad(JOY_BUTTON_A); check("A resumes, and the game is not given it", n.pause_menu == null and not paused and n._played() == 0)
 	n._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT); check("leaving the window pauses", n.pause_menu != null)
 	# Restart
 	m = n.pause_menu; var one = n.recording_path; find(m, "Restart").pressed.emit(); check("asked twice", n.pause_menu != null and m.said.text != "")
@@ -74,7 +84,8 @@ func run():
 	# From the start screen, with no game
 	var start = load("res://nesr_start.gd").new(); root.add_child(start); await still("8-start"); start._settings(); await wait(0.1); await still("9-settings")
 	var alone = start.get_child(start.get_child_count() - 1); check("no game, no game choices", find(alone, "Resume") == null and find(alone, "Quit") == null and find(alone, "Controls") != null)
-	alone.back(); await wait(0.1); check("back to the start screen", start.buttons.any(func(b): return b.text == "Settings" and b.has_focus()))
+	await pad(JOY_BUTTON_B); await wait(0.1); check("back to the start screen", start.buttons.any(func(b): return b.text == "Settings" and b.has_focus()))
+	await pad(JOY_BUTTON_A); check("A opens the settings from the start screen", start.get_child(start.get_child_count() - 1).get("page") == ""); await pad(JOY_BUTTON_B); await wait(0.1)
 	if stills != "": root.size = Vector2i(2200, 900); await still("10-start-wide"); start._settings(); start.get_child(start.get_child_count() - 1).show_page("controls"); await still("11-controls-wide")
 	start.queue_free(); await wait(0.1)
 	for sub in ["/saves", "/recordings", ""]:

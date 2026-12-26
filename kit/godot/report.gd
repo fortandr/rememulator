@@ -42,11 +42,15 @@ static func label() -> String:
 	var build = FileAccess.get_file_as_string("res://build.txt").strip_edges() if FileAccess.file_exists("res://build.txt") else "run from its folder"
 	return "%s %s (%s), player %d" % [ProjectSettings.get_setting("application/config/name", "?"), version, build, PackGame.PLAYER]
 
+## The pack being played and its version, "" with none.
+static func pack_label() -> String:
+	var pack = PackGame.manifest if PackGame.active() else {}
+	return "" if pack.is_empty() else ("%s %s" % [pack.get("name", "?"), pack.get("version", "(no version)")])
+
 ## The whole report. `state` is the runner's own lines (frame, view, sound).
 static func text(state: PackedStringArray = PackedStringArray()) -> String:
 	var out = PackedStringArray([label()])
-	var pack = PackGame.manifest
-	if not pack.is_empty(): out.append("Pack: %s %s" % [pack.get("name", "?"), pack.get("version", "")])
+	if pack_label() != "": out.append("Pack: " + pack_label())
 	out.append("Godot %s" % Engine.get_version_info().string)
 	out.append("System: %s %s, %s, %d GB" % [OS.get_name(), OS.get_version(), OS.get_processor_name(), roundi(OS.get_memory_info().get("physical", 0) / 1073741824.0)])
 	out.append("Graphics card: %s (%s)" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_vendor()])
