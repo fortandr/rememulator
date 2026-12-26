@@ -13,6 +13,12 @@ With no pack, any game it can run is shown with its own pixel art standing out i
 
 **No game is included,** and none will be supplied. You need your own ROM file.
 
+## Download
+
+Ready-made apps for Mac and Windows are on the [Releases page](https://github.com/fortandr/rememulator/releases). Unzip one and
+read its `READ ME.txt`: neither app is signed by Apple or Microsoft, so the first time you open it your computer will ask whether
+to trust it.
+
 ## What is here
 
 | Folder | What it is |

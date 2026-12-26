@@ -85,6 +85,9 @@ func _layout_view(_size: Vector2, _area: Rect2): pass
 ## Called once, after the options on the command line have been read into `args` and before `overlay` and
 ## `want_3d` are set from them.
 func _configure(): pass
+## How a game with no pack is shown now, one of Settings.PLAIN; "" for a game with a view of its own, which has no such choice.
+func plain_view() -> String: return ""
+func set_plain_view(_to: String): pass
 ## How many controllers the game reads: 1 or 2. With 1, every connected pad plays as controller one; with 2, the
 ## second connected pad is controller two.
 func _controllers() -> int: return 1
@@ -156,7 +159,7 @@ func _ready():
 	_configure()
 	if not args.has("script"): _say(Report.label() + "   Esc or left shoulder: menu") # never in a scripted run: stills must not change
 	overlay = args.has("overlay"); want_3d = not args.has("original")
-	if not args.has("script"): Settings.apply_sound(); set_low(Settings.value("low", false))
+	if not args.has("script"): Settings.apply_sound(); set_low(Settings.value("low", false)); if not (args.has("original") or args.has("blocks")): set_plain_view(Settings.plain())
 	_load_rom(args.get("rom", Played.next_rom if Played.next_rom != "" else Played.rom_for(_pack_name())))
 
 ## Where working files go: --work, else the folder named in work-path.local beside the project, else Godot's

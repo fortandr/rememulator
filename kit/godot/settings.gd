@@ -13,6 +13,8 @@ const MENU_PAD = JOY_BUTTON_LEFT_SHOULDER  # opens the menu, as Esc does; no NES
 const VIEW_PAD = JOY_BUTTON_RIGHT_SHOULDER # switches views, as F1 does
 const TAKEN_KEYS = [KEY_ESCAPE, KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_F9, KEY_F11]
 const TAKEN_PADS = [MENU_PAD, VIEW_PAD, JOY_BUTTON_GUIDE]
+# How a ROM with no pack is shown: what is kept, and what it is called in the menu.
+const PLAIN = [["pixels", "Pixel 3D"], ["blocks", "Blocks"], ["off", "Off"]]
 static var store: ConfigFile
 static var bits = {} # "keys0" and so on: [[code, NES button bit], ...], worked out once
 
@@ -63,6 +65,9 @@ static func said(kind: String, codes: Array) -> String:
 const PAD_NAMES = {JOY_BUTTON_A: "A / Cross", JOY_BUTTON_B: "B / Circle", JOY_BUTTON_X: "X / Square", JOY_BUTTON_Y: "Y / Triangle", JOY_BUTTON_BACK: "Back / Share",
 	JOY_BUTTON_START: "Start / Options", JOY_BUTTON_LEFT_STICK: "Left stick press", JOY_BUTTON_RIGHT_STICK: "Right stick press",
 	JOY_BUTTON_DPAD_UP: "Pad up", JOY_BUTTON_DPAD_DOWN: "Pad down", JOY_BUTTON_DPAD_LEFT: "Pad left", JOY_BUTTON_DPAD_RIGHT: "Pad right"}
+
+static func plain() -> String:
+	var v = value("plain", "pixels"); return v if PLAIN.any(func(p): return p[0] == v) else "pixels"
 
 static func apply_sound():
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(float(value("volume", 100)) / 100.0, 0.0001))); AudioServer.set_bus_mute(0, value("mute", false))

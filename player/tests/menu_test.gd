@@ -54,7 +54,16 @@ func run():
 	m.back(); check("back lights the page it left", find(m, "Sound").has_focus())
 	m.show_page("picture"); await still("3-picture"); var had = root.msaa_3d; var was = n.want_3d
 	find(m, "Graphics").pressed.emit(); check("low graphics", root.msaa_3d == Viewport.MSAA_DISABLED and root.scaling_3d_scale == 0.75); find(m, "Graphics").pressed.emit(); check("and high again", root.msaa_3d == had and root.scaling_3d_scale == 1.0)
-	find(m, "View").pressed.emit(); check("view", n.want_3d != was); find(m, "View").pressed.emit()
+	# With no pack: pixel 3D, blocks or the original, kept for next time
+	const PLAIN = "3D for games without a pack"; check("opens in pixel 3D", was and n.plain_view() == "pixels" and find(m, PLAIN).text.ends_with("Pixel 3D") and find(m, "View") == null)
+	find(m, PLAIN).pressed.emit(); check("then blocks", n.want_3d and not n.pixel_view and S.plain() == "blocks" and find(m, PLAIN).text.ends_with("Blocks"))
+	find(m, PLAIN).pressed.emit(); check("then off", not n.want_3d and n.blend == 0.0 and S.plain() == "off" and find(m, PLAIN).text.ends_with("Off"))
+	m.close(); await wait(0.1); await tap(KEY_F1); check("F1 switches for the moment only", n.want_3d and S.plain() == "off"); await tap(KEY_F1); await tap(KEY_ESCAPE); m = n.pause_menu
+	S.forget(); check("kept for next time too", S.plain() == "off"); S.keep("plain", "odd"); check("a value nobody chose is the usual one", S.plain() == "pixels")
+	for v in ["blocks", "off"]:
+		S.keep("plain", v); var next = load("res://nesr_blocks.gd").new(); next.args["no-record"] = ""; root.add_child(next); check("the next game opens in " + v, next.running and next.plain_view() == v); next.free()
+	S.keep("plain", "pixels"); n.set_plain_view("pixels"); check("and back", n.plain_view() == "pixels" and n.blend == 1.0)
+	var packed = Runner.new(); m.runner = packed; m.show_page("picture"); check("a game with its own view has no such choice", find(m, PLAIN) == null and find(m, "View") != null); m.runner = n; packed.free()
 	m.show_page("controls"); await still("4-controls")
 	for c in m._all(m.column): if c.has_meta("bind") and c.get_meta("bind") == ["keys", "A"]: c.pressed.emit()
 	await still("5-waiting"); await tap(KEY_F1); check("a taken key asks again", not m.waiting.is_empty()); await tap(KEY_Q); check("a pressed key is taken", S.bound("keys", 0)["A"] == [KEY_Q] and m.waiting.is_empty() and m.page == "controls")
@@ -88,6 +97,7 @@ func run():
 	# From the start screen, with no game
 	var start = load("res://nesr_start.gd").new(); root.add_child(start); await still("8-start"); start._settings(); await wait(0.1); await still("9-settings")
 	var alone = start.get_child(start.get_child_count() - 1); check("no game, no game choices", find(alone, "Resume") == null and find(alone, "Quit") == null and find(alone, "Controls") != null)
+	alone.show_page("picture"); find(alone, "3D for games").pressed.emit(); check("chosen before any game", S.plain() == "blocks"); S.keep("plain", "pixels"); alone.show_page("picture"); await still("9-picture"); alone.show_page("")
 	await pad(JOY_BUTTON_B); await wait(0.1); check("back to the start screen", start.buttons.any(func(b): return b.text == "Settings" and b.has_focus()))
 	await pad(JOY_BUTTON_A); check("A opens the settings from the start screen", start.get_child(start.get_child_count() - 1).get("page") == ""); await pad(JOY_BUTTON_B); await wait(0.1)
 	if stills != "": root.size = Vector2i(2200, 900); await still("10-start-wide"); start._settings(); start.get_child(start.get_child_count() - 1).show_page("controls"); await still("11-controls-wide")

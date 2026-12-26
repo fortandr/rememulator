@@ -80,6 +80,7 @@ from the picture alone (`core/src/shapes.rs`):
 - **Blocks** (F3, or `--blocks`): one plain block for each background tile and one for each sprite, where the game
   draws them. The clearer view for seeing what is a tile and what is a sprite.
 
+In the player, Settings, Picture keeps one of the two, or the original picture, for ROMs without a pack.
 F1 switches between the new view and the original picture; F2 lays the original over the new view.
 Tab or Shift is SELECT, and Esc opens the menu. The player shows the same thing for a ROM
 that has no pack: `godot --path player -- --rom <rom>` (once `tools/new_pack.py` has been run, which gets the player ready).

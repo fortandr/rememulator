@@ -24,6 +24,7 @@ Keys: arrows move, X is A, Z is B, Enter is START, Tab or Shift is SELECT. Contr
 one is player two.
 Opening the app shows a start screen: choose Play a ROM, or Play with a pack. Continue goes back to your last game.
 To change games, open the menu (Esc) and choose Main menu. If the game runs slowly, choose Low graphics under Picture.
+A ROM played without a pack is shown in pixel 3D. Picture in the menu, or in Settings, changes that to blocks, or off.
 F11 is full screen.
 A game that saves on its cartridge keeps its saves in the app's own folder.
 F1, or the right shoulder button, switches between the original picture and the new view. If the new view looks wrong, F1 lets you keep playing.
@@ -126,7 +127,7 @@ def main(args):
     else: text += 'macOS blocks an app it does not know: open System Settings, Privacy & Security, and choose Open Anyway.\nIt runs on Apple silicon and Intel Macs.\n'
     machine.write(out / 'READ ME.txt', text)
     made = work / f'player-{args[0]}.zip'; made.unlink(missing_ok=True)
-    if MAC: run('zip', '-q', '-r', '-y', made.name, out.name, cwd=work)  # keeps the links and permissions a Mac app needs
+    if MAC: run('zip', '-q', '-r', '-y', made.name, out.name, '-x', '*.DS_Store', cwd=work)  # keeps the links and permissions a Mac app needs
     else: shutil.make_archive(str(made.with_suffix('')), 'zip', work, out.name)
     print(f'made {out}'); print(*sorted(f'  {f.name}' for f in out.iterdir()), sep='\n'); print(f'{made} {made.stat().st_size // 2**20} MB')
 if __name__ == '__main__': main(sys.argv[1:])

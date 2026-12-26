@@ -73,9 +73,20 @@ func _switch(text: String, now: Callable, to: Callable, yes: String, no: String)
 func _picture():
 	var w = get_tree().root
 	_switch("Window", func(): return Settings.value("full", false), func(on): Settings.set_full(w, on), "Full screen", "In a window")
-	if runner: _switch("View", func(): return runner.want_3d, func(_on): runner.switch_view(), "New", "Original")
+	if runner == null or runner.plain_view() != "": _plain()
+	else: _switch("View", func(): return runner.want_3d, func(_on): runner.switch_view(), "New", "Original")
 	_switch("Graphics", func(): return not Settings.value("low", false), func(on): Settings.keep("low", not on); if runner: runner.set_low(not on), "High", "Low")
 	_line(column, "Low is for a computer that cannot keep up: the picture is softer and the game runs the same.", 16).modulate = Color(1, 1, 1, 0.7)
+
+## How ROMs with no pack are shown. In a game it says what is on now, which F1 or F3 may have changed.
+func _plain():
+	var b = _press(column, "", func(): pass); var now = func(): return runner.plain_view() if runner else Settings.plain()
+	var show_it = func(): for p in Settings.PLAIN: if p[0] == now.call(): b.text = "3D for games without a pack: " + p[1]
+	show_it.call(); b.pressed.connect(func():
+		var all = Settings.PLAIN.map(func(p): return p[0]); var next = all[(all.find(now.call()) + 1) % all.size()]
+		Settings.keep("plain", next); if runner: runner.set_plain_view(next)
+		show_it.call())
+	_line(column, "Pixel 3D stands the game's own art out. Blocks are plain shapes. Off is the original picture.", 16).modulate = Color(1, 1, 1, 0.7)
 
 func _controls():
 	if runner == null or runner._controllers() > 1: _press(column, "Player %d   (press for player %d)" % [who + 1, 2 - who], func(): who = 1 - who; show_page("controls"), 20, 40)
