@@ -1,0 +1,10 @@
+name: Feedback or an idea
+description: What you liked, what you didn't, or what you would like it to do.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is on your mind?
+    validations:
+      required: true

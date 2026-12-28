@@ -19,6 +19,11 @@ Ready-made apps for Mac and Windows are on the [Releases page](https://github.co
 read its `READ ME.txt`: neither app is signed by Apple or Microsoft, so the first time you open it your computer will ask whether
 to trust it.
 
+## Report a problem
+
+[Open an issue](https://github.com/fortandr/rememulator/issues/new/choose). If the game is running, press F9 first: it copies a fault
+report to paste in, and saves a picture. Feedback and ideas are welcome there too. Please do not attach a ROM.
+
 ## What is here
 
 | Folder | What it is |

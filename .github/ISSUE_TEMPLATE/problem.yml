@@ -1,0 +1,37 @@
+name: Report a problem
+description: Something froze, looked or sounded wrong, or would not open.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not attach a ROM or any other game file.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you saw, and what you expected instead. Add a picture or clip if you have one.
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Which game and pack?
+      description: The game's name, and the pack if you used one. If only one pack does it, its maker is the best person to tell.
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your computer
+      options: [Mac, Windows, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: again
+    attributes:
+      label: Does it happen every time?
+      options: ["Yes", "Sometimes", "Only once so far", "I have not tried again"]
+  - type: textarea
+    id: report
+    attributes:
+      label: Fault report
+      description: While the game runs, F9 copies one. Paste it here. If the app would not get that far, leave this empty.
+      render: text
